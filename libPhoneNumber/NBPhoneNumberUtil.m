@@ -148,7 +148,9 @@ static NSArray *GEO_MOBILE_COUNTRIES;
 - (NSRegularExpression *)entireRegularExpressionWithPattern:(NSString *)regexPattern
                                                     options:(NSRegularExpressionOptions)options
                                                       error:(NSError **)error {
-  [_entireStringCacheLock lock];
+  NSLock *lock = _entireStringCacheLock;
+
+  [lock lock];
 
   @try {
     if (!_entireStringRegexCache) {
@@ -168,14 +170,16 @@ static NSArray *GEO_MOBILE_COUNTRIES;
 
     return regex;
   } @finally {
-    [_entireStringCacheLock unlock];
+    [lock unlock];
   }
 }
 
 - (NSRegularExpression *)regularExpressionWithPattern:(NSString *)pattern
                                               options:(NSRegularExpressionOptions)options
                                                 error:(NSError **)error {
-  [_lockPatternCache lock];
+  NSLock *lock = _lockPatternCache;
+
+  [lock lock];
 
   @try {
     if (!_regexPatternCache) {
@@ -191,7 +195,7 @@ static NSArray *GEO_MOBILE_COUNTRIES;
     }
     return regex;
   } @finally {
-    [_lockPatternCache unlock];
+    [lock unlock];
   }
 }
 
